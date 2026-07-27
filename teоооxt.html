@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTD Value List</title>
+    <style>
+        :root {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --border: #334155;
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --shiny: #fbbf24;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- ЭКРАН АВТОРИЗАЦИИ --- */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: var(--bg-page);
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .login-box h2 {
+            margin-top: 0;
+            color: var(--primary);
+            margin-bottom: 25px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .login-box input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-box button:hover {
+            background: var(--primary-hover);
+            color: white;
+        }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- ОСНОВНОЙ ИНТЕРФЕЙС (скрыт до логина) --- */
+        #main-app {
+            display: none;
+        }
+
+        header {
+            padding: 30px 20px;
+            text-align: center;
+            background: linear-gradient(to bottom, rgba(30, 41, 59, 1), rgba(15, 23, 42, 0));
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; color: var(--primary); text-transform: uppercase; }
+        
+        .controls-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .tab:hover, .tab.active {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            flex-grow: 1;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .search-input:focus { outline: 2px solid var(--primary); }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-add { background: var(--primary); color: #000; }
+        .btn-add:hover { background: var(--primary-hover); color: white; }
+        .btn-reset { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); }
+        .btn-reset:hover { background: var(--danger); color: white; border-color: var(--danger); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding-bottom: 50px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .action-buttons { display: flex; gap: 8px; }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-edit { background: #475569; color: white; }
+        .btn-edit:hover { background: var(--primary); color: black; }
+        .btn-delete { background: #475569; color: white; }
+        .btn-delete:hover { background: var(--danger); }
+
+        .card-image {
+            height: 180px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .card-body { padding: 15px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-block {
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-block h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 5px;
+        }
+
+        .stat-block.shiny h4 { color: var(--shiny); }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .stat-row:last-child { margin-bottom: 0; }
+        .stat-label { color: var(--text-dim); }
+        .stat-val { font-weight: 600; }
+        .val-price { color: var(--primary); }
+        .shiny .val-price { color: var(--shiny); }
+
+        .modal-bg {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            padding: 25px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title { margin-top: 0; color: var(--primary); text-align: center; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-dim); font-size: 0.9rem; }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        
+        .form-control:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            grid-column: 1 / -1;
+        }
+        
+        .modal-footer button { flex: 1; }
+
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН АВТОРИЗАЦИИ -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Авторизация</h2>
+            <input type="text" id="loginUsername" placeholder="Логин">
+            <input type="password" id="loginPassword" placeholder="Пароль">
+            <button onclick="attemptLogin()">Войти</button>
+            <div class="login-error" id="loginError">Неверный логин или пароль!</div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+    <div id="main-app">
+        <header>
+            <h1>MTD Value List</h1>
+        </header>
+
+        <div class="controls-container">
+            <div class="tabs" id="tabsContainer">
+                <!-- Табы генерируются через JS -->
+            </div>
+
+            <div class="toolbar">
+                <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию..." oninput="renderApp()">
+                <!-- Эти кнопки скрываются для viewer -->
+                <button class="btn btn-add admin-only" onclick="openEditor()">+ Создать</button>
+                <button class="btn btn-reset admin-only" onclick="factoryReset()">Сбросить базу</button>
+            </div>
+
+            <div class="grid" id="cardsContainer">
+                <!-- Карточки генерируются через JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div class="modal-bg" id="modal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">Создать карточку</h2>
+            
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Название юнита</label>
+                    <input type="text" id="inpName" class="form-control" placeholder="Например: Black Hat">
+                </div>
+
+                <div class="form-group full">
+                    <label>Категория</label>
+                    <select id="inpCategory" class="form-control">
+                        <option value="SECRETS">Secrets</option>
+                        <option value="HEROES">Heroes</option>
+                        <option value="DIVINES">Divines</option>
+                        <option value="EXOTICS">Exotics</option>
+                        <option value="MYTHICAL">Mythical</option>
+                        <option value="EXCLUSIVES">Exclusives</option>
+                        <option value="CRATES">Crates</option>
+                        <option value="RUNES">Runes</option>
+                        <option value="ITEMS">Items</option>
+                    </select>
+                </div>
+
+                <!-- Блок обычных статов -->
+                <div class="form-group">
+                    <label>Value (Обычный)</label>
+                    <input type="text" id="inpVal" class="form-control" placeholder="3.5k">
+                </div>
+                <div class="form-group">
+                    <label>Shiny Value</label>
+                    <input type="text" id="inpSVal" class="form-control" placeholder="15k+">
+                </div>
+
+                <div class="form-group">
+                    <label>Demand</label>
+                    <input type="text" id="inpDem" class="form-control" placeholder="5.5">
+                </div>
+                <div class="form-group">
+                    <label>Shiny Demand</label>
+                    <input type="text" id="inpSDem" class="form-control" placeholder="2.5">
+                </div>
+
+                <div class="form-group">
+                    <label>Stability</label>
+                    <input type="text" id="inpStab" class="form-control" placeholder="Stable">
+                </div>
+                <div class="form-group">
+                    <label>Shiny Stability</label>
+                    <input type="text" id="inpSStab" class="form-control" placeholder="Unstable">
+                </div>
+
+                <div class="form-group full">
+                    <label>URL Изображения (необязательно)</label>
+                    <input type="text" id="inpImg" class="form-control" placeholder="https://...">
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-reset" onclick="closeEditor()">Отмена</button>
+                    <button class="btn btn-add" onclick="saveUnit()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Исходные данные
+        const defaultDB = [
+            { id: 1, name: "Black Hat", category: "SECRETS", v: "3.5k", d: "5.5", s: "Stable", sv: "15k+", sd: "2.5", ss: "Unstable", img: "" },
+            { id: 2, name: "Catnap", category: "SECRETS", v: "2.5k-3.3k", d: "5.2", s: "Fluctuating", sv: "8k+", sd: "4", ss: "Fluctuating", img: "" },
+            { id: 3, name: "Eduardo", category: "SECRETS", v: "14k-15k", d: "7", s: "Fluctuating / SD", sv: "100k+", sd: "8", ss: "Fluctuating", img: "" },
+            { id: 4, name: "Bendy Statue", category: "SECRETS", v: "O/C (650k+)", d: "9.5", s: "Stable / Rising", sv: "", sd: "", ss: "", img: "" },
+            { id: 5, name: "Beast Bendy", category: "HEROES", v: "800-1.1k", d: "5", s: "Fluctuating / SD", sv: "2k-3k", sd: "4", ss: "Temp. Stable", img: "" },
+            { id: 6, name: "Bill Cipher", category: "DIVINES", v: "10k", d: "7.25", s: "Stable / SD", sv: "23k", sd: "8", ss: "Stable / SR", img: "" },
+            { id: 7, name: "1x4", category: "EXCLUSIVES", v: "100k+", d: "7", s: "Stable / Overpaid", sv: "", sd: "", ss: "", img: "" },
+            { id: 8, name: "Classic Crate", category: "CRATES", v: "700+", d: "4.5", s: "Rising", sv: "", sd: "", ss: "", img: "" },
+            // НОВАЯ КАРТОЧКА
+            { id: 9, name: "Savani Michael", category: "EXCLUSIVES", v: "1500", d: "Спрос падает", s: "Dropping", sv: "", sd: "", ss: "", img: "" }
+        ];
+
+        let database = [];
+        let activeTab = 'ALL';
+        let editId = null;
+        let userRole = null; // 'admin' или 'viewer'
+
+        const categories = ['ALL', 'SECRETS', 'HEROES', 'DIVINES', 'EXOTICS', 'MYTHICAL', 'EXCLUSIVES', 'CRATES', 'RUNES', 'ITEMS'];
+
+        // ЛОГИКА АВТОРИЗАЦИИ
+        function attemptLogin() {
+            const user = document.getElementById('loginUsername').value;
+            const pass = document.getElementById('loginPassword').value;
+            const errorMsg = document.getElementById('loginError');
+
+            if (user === 'admin' && pass === '1108poklol') {
+                userRole = 'admin';
+                errorMsg.style.display = 'none';
+                startApp();
+            } else if (user === 'FREE' && pass === 'GOPmmao') {
+                userRole = 'viewer';
+                errorMsg.style.display = 'none';
+                startApp();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // ЗАПУСК ПРИЛОЖЕНИЯ ПОСЛЕ УСПЕШНОГО ВХОДА
+        function startApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            
+            // Если роль не админ, прячем админские кнопки в тулбаре
+            if (userRole !== 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+
+            // Загружаем БД и рендерим
+            const saved = localStorage.getItem('mtd_db_v2');
+            database = saved ? JSON.parse(saved) : [...defaultDB];
+            renderTabs();
+            renderApp();
+        }
+
+        function saveDB() {
+            if (userRole === 'admin') {
+                localStorage.setItem('mtd_db_v2', JSON.stringify(database));
+            }
+        }
+
+        // Отрисовка вкладок
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            container.innerHTML = categories.map(cat => `
+                <button class="tab ${cat === activeTab ? 'active' : ''}" onclick="setTab('${cat}')">
+                    ${cat === 'ALL' ? 'Все Юниты' : cat}
+                </button>
+            `).join('');
+        }
+
+        function setTab(cat) {
+            activeTab = cat;
+            renderTabs();
+            renderApp();
+        }
+
+        // Отрисовка карточек
+        function renderApp() {
+            const container = document.getElementById('cardsContainer');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filtered = database.filter(item => {
+                const matchTab = activeTab === 'ALL' || item.category === activeTab;
+                const matchSearch = item.name.toLowerCase().includes(search);
+                return matchTab && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-dim); padding: 40px;">Ничего не найдено</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const fallbackImg = `https://placehold.co/300x200/1e293b/38bdf8?text=${encodeURIComponent(item.name.slice(0,10))}`;
+                const image = item.img || fallbackImg;
+
+                // Кнопки редактирования показываются только если роль - admin
+                const actionButtons = userRole === 'admin' ? `
+                    <div class="action-buttons">
+                        <button class="btn-icon btn-edit" onclick="openEditor(${item.id})" title="Редактировать">✏️</button>
+                        <button class="btn-icon btn-delete" onclick="removeUnit(${item.id})" title="Удалить">✕</button>
+                    </div>
+                ` : '';
+
+                return `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title" title="${item.name}">${item.name}</h3>
+                        ${actionButtons}
+                    </div>
+                    
+                    <div class="card-image">
+                        <img src="${image}" alt="${item.name}" onerror="this.src='https://placehold.co/300x200/1e293b/ef4444?text=Error'">
+                    </div>
+
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <!-- Regular Stats -->
+                            <div class="stat-block">
+                                <h4>REGULAR</h4>
+                                <div class="stat-row"><span class="stat-label">Value:</span> <span class="stat-val val-price">${item.v || '-'}</span></div>
+                                <div class="stat-row"><span class="stat-label">Demand:</span> <span class="stat-val">${item.d || '-'}</span></div>
+                                <div class="stat-row"><span class="stat-label">Stability:</span> <span class="stat-val">${item.s || '-'}</span></div>
+                            </div>
+
+                            <!-- Shiny Stats -->
+                            <div class="stat-block shiny">
+                                <h4>SHINY</h4>
+                                <div class="stat-row"><span class="stat-label">Value:</span> <span class="stat-val val-price">${item.sv || '-'}</span></div>
+                                <div class="stat-row"><span class="stat-label">Demand:</span> <span class="stat-val">${item.sd || '-'}</span></div>
+                                <div class="stat-row"><span class="stat-label">Stability:</span> <span class="stat-val">${item.ss || '-'}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Функции модального окна (Доступны только админу)
+        function openEditor(id = null) {
+            if (userRole !== 'admin') return; // Защита
+            editId = id;
+            const modal = document.getElementById('modal');
+            modal.style.display = 'flex';
+
+            if (id) {
+                document.getElementById('modalTitle').innerText = "Редактировать карточку";
+                const item = database.find(x => x.id === id);
+                document.getElementById('inpName').value = item.name;
+                document.getElementById('inpCategory').value = item.category;
+                document.getElementById('inpVal').value = item.v;
+                document.getElementById('inpDem').value = item.d;
+                document.getElementById('inpStab').value = item.s;
+                document.getElementById('inpSVal').value = item.sv || '';
+                document.getElementById('inpSDem').value = item.sd || '';
+                document.getElementById('inpSStab').value = item.ss || '';
+                document.getElementById('inpImg').value = item.img;
+            } else {
+                document.getElementById('modalTitle').innerText = "Новая карточка";
+                document.querySelectorAll('.form-control').forEach(el => el.value = '');
+                document.getElementById('inpCategory').value = activeTab !== 'ALL' ? activeTab : 'SECRETS';
+            }
+        }
+
+        function closeEditor() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function saveUnit() {
+            if (userRole !== 'admin') return;
+            const name = document.getElementById('inpName').value.trim();
+            if (!name) return alert("Укажи название!");
+
+            const newData = {
+                name: name,
+                category: document.getElementById('inpCategory').value,
+                v: document.getElementById('inpVal').value.trim(),
+                d: document.getElementById('inpDem').value.trim(),
+                s: document.getElementById('inpStab').value.trim(),
+                sv: document.getElementById('inpSVal').value.trim(),
+                sd: document.getElementById('inpSDem').value.trim(),
+                ss: document.getElementById('inpSStab').value.trim(),
+                img: document.getElementById('inpImg').value.trim()
+            };
+
+            if (editId) {
+                const idx = database.findIndex(x => x.id === editId);
+                database[idx] = { ...database[idx], ...newData };
+            } else {
+                newData.id = Date.now();
+                database.unshift(newData);
+            }
+
+            saveDB();
+            closeEditor();
+            renderApp();
+        }
+
+        function removeUnit(id) {
+            if (userRole !== 'admin') return;
+            if (confirm("Точно удалить?")) {
+                database = database.filter(x => x.id !== id);
+                saveDB();
+                renderApp();
+            }
+        }
+
+        function factoryReset() {
+            if (userRole !== 'admin') return;
+            if (confirm("Внимание! Все твои изменения будут удалены. Восстановить базу?")) {
+                database = [...defaultDB];
+                saveDB();
+                renderApp();
+            }
+        }
+        
+        // Слушатель для нажатия Enter в полях логина
+        document.getElementById('loginUsername').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') attemptLogin();
+        });
+        document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') attemptLogin();
+        });
+    </script>
+</body>
+</html>
